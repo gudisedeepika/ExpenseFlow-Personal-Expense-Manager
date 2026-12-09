@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Success | ExpenseFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <span>ExpenseFlow</span>
+        </div>
+    </header>
+
+    <main class="success-container">
+
+        <div class="success-card">
+
+            <div class="success-icon">✓</div>
+
+            <h1>{{ title }}</h1>
+
+            <p>{{ message }}</p>
+
+            <a href="{{ action_url }}" class="auth-button success-action">
+                {{ action_label }}
+            </a>
+
+            <a href="/dashboard" class="success-dashboard">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

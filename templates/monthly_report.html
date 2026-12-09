@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Report | ExpenseFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <span>ExpenseFlow</span>
+        </div>
+
+        <a href="/dashboard" class="logout-btn">
+            ← Back to Dashboard
+        </a>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <p class="eyebrow">FINANCIAL REPORTS</p>
+
+            <h1>Monthly Expense Report</h1>
+
+            <p class="welcome-text">
+                Review your monthly spending and category-wise expenses.
+            </p>
+        </section>
+
+        <section class="report-card">
+
+            <div class="report-heading">
+                <h2>Monthly Expense Summary</h2>
+                <p>Your total expenses for each month.</p>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="professional-table">
+
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Total Expenses</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in monthly_data %}
+                        <tr>
+                            <td>{{ item["month"] }}</td>
+                            <td class="amount-cell">
+                                ₹{{ "%.2f"|format(item["total"]) }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="empty-message">
+                                No monthly expense records available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <section class="report-card category-report">
+
+            <div class="report-heading">
+                <h2>Category-wise Monthly Expenses</h2>
+                <p>Understand where your money is being spent.</p>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="professional-table">
+
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in category_data %}
+                        <tr>
+                            <td>{{ item["month"] }}</td>
+                            <td>{{ item["category"] }}</td>
+                            <td class="amount-cell">
+                                ₹{{ "%.2f"|format(item["total"]) }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="empty-message">
+                                No category-wise expense records available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+</body>
+</html>

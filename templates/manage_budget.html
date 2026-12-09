@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Budget | ExpenseFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <span>ExpenseFlow</span>
+        </div>
+
+        <a href="/dashboard" class="logout-btn">
+            ← Back to Dashboard
+        </a>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <p class="eyebrow">FINANCIAL PLANNING</p>
+            <h1>Manage Your Monthly Budget</h1>
+            <p class="welcome-text">
+                Set your spending limit and keep your finances under control.
+            </p>
+        </section>
+
+        <section class="auth-card budget-form-card">
+
+            <h2>Set Your Budget</h2>
+
+            <p class="auth-description">
+                Enter the maximum amount you plan to spend each month.
+            </p>
+
+            <form action="/manage_budget" method="POST">
+
+                <label for="monthly_limit">
+                    Monthly Budget Amount (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="monthly_limit"
+                    name="monthly_limit"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="Example: 15000"
+                    value="{{ budget['monthly_limit'] if budget else '' }}"
+                    required
+                >
+
+                <button type="submit" class="auth-button">
+                    Save Budget
+                </button>
+
+            </form>
+
+        </section>
+
+        {% if budget %}
+
+        <section class="actions-section budget-summary">
+
+            <div class="section-heading">
+                <h2>Your Budget Summary</h2>
+                <p>Track your monthly spending progress.</p>
+            </div>
+
+            <div class="summary-grid">
+
+                <div class="summary-card income-card">
+                    <div class="card-top">
+                        <span>Monthly Budget</span>
+                        <span class="card-icon">₹</span>
+                    </div>
+                    <h2>₹{{ "%.2f"|format(budget["monthly_limit"]) }}</h2>
+                    <p>Your spending limit</p>
+                </div>
+
+                <div class="summary-card expense-card">
+                    <div class="card-top">
+                        <span>Monthly Expenses</span>
+                        <span class="card-icon">↘</span>
+                    </div>
+                    <h2>₹{{ "%.2f"|format(monthly_expenses) }}</h2>
+                    <p>Total amount spent</p>
+                </div>
+
+                <div class="summary-card balance-card">
+                    <div class="card-top">
+                        <span>Remaining Budget</span>
+                        <span class="card-icon">✓</span>
+                    </div>
+                    <h2>₹{{ "%.2f"|format(remaining_budget) }}</h2>
+                    <p>Amount left to spend</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+        
+
+    </main>
+
+</body>
+</html>

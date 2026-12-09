@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Income | ExpenseFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <header class="topbar">
+    <div class="brand">
+        <span class="brand-icon">₹</span>
+        <span>ExpenseFlow</span>
+    </div>
+
+    <a href="/dashboard" class="logout-btn">
+        ← Back to Dashboard
+    </a>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <p class="eyebrow">INCOME MANAGEMENT</p>
+            <h1>Add Your Income</h1>
+            <p class="welcome-text">
+                Record the money you receive and keep track of your earnings.
+            </p>
+        </section>
+
+        <section class="auth-card budget-form-card">
+
+            <h2>Income Details</h2>
+
+            <p class="auth-description">
+                Enter the details of your income below.
+            </p>
+
+            <form action="/add_income" method="POST">
+
+                <label for="amount">Amount (₹)</label>
+                <input
+                    type="number"
+                    id="amount"
+                    name="amount"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="Enter income amount"
+                    required
+                >
+
+                <label for="category">Income Category</label>
+                <select id="category" name="category" required>
+                    <option value="Salary">Salary</option>
+                    <option value="Scholarship">Scholarship</option>
+                    <option value="Freelancing">Freelancing</option>
+                    <option value="Business">Business</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="description">Description</label>
+                <input
+                    type="text"
+                    id="description"
+                    name="description"
+                    placeholder="Enter a short description"
+                >
+
+                <label for="date">Date</label>
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    required
+                >
+
+                <button type="submit" class="auth-button">
+                    Save Income
+                </button>
+
+            </form>
+
+        </section>
+
+        <a href="/dashboard" class="budget-back-link">
+            ← Back to Dashboard
+        </a>
+
+    </main>
+
+</body>
+</html>

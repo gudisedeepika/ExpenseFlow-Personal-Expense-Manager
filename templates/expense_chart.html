@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Analysis | ExpenseFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <span>ExpenseFlow</span>
+        </div>
+
+        <a href="/dashboard" class="logout-btn">
+            ← Back to Dashboard
+        </a>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <p class="eyebrow">FINANCIAL INSIGHTS</p>
+
+            <h1>Expense Analysis</h1>
+
+            <p class="welcome-text">
+                Understand how your money is distributed across different categories.
+            </p>
+        </section>
+
+        <section class="chart-card">
+
+            <div class="chart-heading">
+                <h2>Category-wise Expense Distribution</h2>
+
+                <p>
+                    Visual representation of your spending patterns.
+                </p>
+            </div>
+
+            <div class="chart-container">
+
+                <img
+                    src="{{ url_for('static', filename='expense_chart.png') }}"
+                    alt="Expense distribution pie chart"
+                    class="expense-chart"
+                >
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

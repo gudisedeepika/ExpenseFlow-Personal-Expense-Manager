@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseFlow | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <span>ExpenseFlow</span>
+        </div>
+
+        <a href="/logout" class="logout-btn">Logout ↗</a>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">PERSONAL FINANCE OVERVIEW</p>
+                <h1>Welcome back, {{ username }}!</h1>
+                <p class="welcome-text">
+                    Here's an overview of your financial activity.
+                </p>
+            </div>
+        </section>
+
+        <section class="summary-grid">
+
+            <div class="summary-card income-card">
+                <div class="card-top">
+                    <span>Total Income</span>
+                    <span class="card-icon">↗</span>
+                </div>
+                <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+                <p>Money received</p>
+            </div>
+
+            <div class="summary-card expense-card">
+                <div class="card-top">
+                    <span>Total Expenses</span>
+                    <span class="card-icon">↘</span>
+                </div>
+                <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+                <p>Money spent</p>
+            </div>
+
+            <div class="summary-card balance-card">
+                <div class="card-top">
+                    <span>Available Balance</span>
+                    <span class="card-icon">₹</span>
+                </div>
+                <h2>₹{{ "%.2f"|format(balance) }}</h2>
+                <p>Your remaining money</p>
+            </div>
+
+        </section>
+
+        <section class="actions-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Manage Your Money</h2>
+                    <p>Choose an action to manage your finances.</p>
+                </div>
+            </div>
+
+            <div class="actions-grid">
+
+                <a href="/add_income" class="action-card">
+                    <span class="action-icon income-icon">＋</span>
+                    <h3>Add Income</h3>
+                    <p>Record money you receive.</p>
+                    <span class="card-link">Get started →</span>
+                </a>
+
+                <a href="/add_expense" class="action-card">
+                    <span class="action-icon expense-icon">−</span>
+                    <h3>Add Expense</h3>
+                    <p>Track your daily spending.</p>
+                    <span class="card-link">Get started →</span>
+                </a>
+
+                <a href="/view_expenses" class="action-card">
+                    <span class="action-icon transaction-icon">▤</span>
+                    <h3>Transactions</h3>
+                    <p>View, edit and delete records.</p>
+                    <span class="card-link">View records →</span>
+                </a>
+
+                <a href="/manage_budget" class="action-card">
+                    <span class="action-icon budget-icon">◎</span>
+                    <h3>Manage Budget</h3>
+                    <p>Set your monthly spending limit.</p>
+                    <span class="card-link">Manage budget →</span>
+                </a>
+
+                <a href="/expense_chart" class="action-card">
+                    <span class="action-icon chart-icon">◔</span>
+                    <h3>Expense Analysis</h3>
+                    <p>Understand your spending patterns.</p>
+                    <span class="card-link">View analysis →</span>
+                </a>
+
+                <a href="/monthly_report" class="action-card">
+                    <span class="action-icon report-icon">▥</span>
+                    <h3>Monthly Report</h3>
+                    <p>Review your monthly expenses.</p>
+                    <span class="card-link">View report →</span>
+                </a>
+
+            </div>
+        </section>
+
+        <footer class="dashboard-footer">
+            Personal Expense & Budget Manager
+            <span>© 2026 ExpenseFlow</span>
+        </footer>
+
+    </main>
+
+</body>
+</html>
