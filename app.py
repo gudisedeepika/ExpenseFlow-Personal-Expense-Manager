@@ -1,6 +1,9 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import (
+    Flask, render_template, request, redirect,
+    url_for, session, flash
+)
 from database import create_tables, get_db_connection
 from werkzeug.security import generate_password_hash, check_password_hash
 import matplotlib.pyplot as plt
@@ -31,39 +34,94 @@ def home():
     return redirect(url_for("login"))
 
 
+# ---------------- REGISTER ----------------
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        username = request.form["username"]
-        email = request.form["email"]
-        password = request.form["password"]
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
 
-        hashed_password = generate_password_hash(password)
-        conn = get_db_connection()
+        if not username or not email or not password:
+            flash("Please fill in all the required fields.", "warning")
+            return render_template("register.html")
+
+        if len(username) < 3:
+            flash("Username must contain at least 3 characters.", "warning")
+            return render_template("register.html")
+
+        if len(password) < 8:
+            flash("Password must contain at least 8 characters.", "warning")
+            return render_template("register.html")
+
+        conn = None
 
         try:
+            conn = get_db_connection()
+
+            # Check whether email already exists
+            existing_user = conn.execute(
+                "SELECT id FROM users WHERE email = %s",
+                (email,)
+            ).fetchone()
+
+            if existing_user:
+                flash(
+                    "This email is already registered. Please log in instead.",
+                    "error"
+                )
+                return render_template("register.html")
+
+            # Hash password before saving
+            hashed_password = generate_password_hash(password)
+
             conn.execute(
                 """INSERT INTO users (username, email, password)
                 VALUES (%s, %s, %s)""",
                 (username, email, hashed_password)
             )
-            conn.commit()
-            return "Registration Successful! Please login."
 
-        except Exception:
-            conn.connection.rollback()
-            return "Email already registered or an error occurred."
+            conn.commit()
+
+            flash(
+                "Your account has been created successfully! Please log in.",
+                "success"
+            )
+
+            return redirect(url_for("login"))
+
+        except Exception as error:
+            if conn:
+                conn.connection.rollback()
+
+            if getattr(error, "pgcode", None) == "23505":
+                flash(
+                    "This email is already registered. Please log in instead.",
+                    "error"
+                )
+            else:
+                app.logger.exception("Registration failed")
+                flash(
+                    "Something went wrong. Please try again.",
+                    "error"
+                )
+
+            return render_template("register.html")
 
         finally:
-            conn.close()
+            if conn:
+                conn.close()
 
     return render_template("register.html")
 
 
+# ---------------- LOGIN ----------------
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        email = request.form["email"]
+        email = request.form["email"].strip().lower()
         password = request.form["password"]
 
         conn = get_db_connection()
@@ -85,6 +143,8 @@ def login():
 
     return render_template("login.html")
 
+
+# ---------------- DASHBOARD ----------------
 
 @app.route("/dashboard")
 def dashboard():
@@ -123,6 +183,8 @@ def dashboard():
         balance=balance
     )
 
+
+# ---------------- ADD EXPENSE ----------------
 
 @app.route("/add_expense", methods=["GET", "POST"])
 def add_expense():
@@ -168,6 +230,8 @@ def add_expense():
     return render_template("add_expense.html")
 
 
+# ---------------- VIEW TRANSACTIONS ----------------
+
 @app.route("/view_expenses")
 def view_expenses():
     if "user_id" not in session:
@@ -187,6 +251,8 @@ def view_expenses():
 
     return render_template("view_expenses.html", expenses=expenses)
 
+
+# ---------------- ADD INCOME ----------------
 
 @app.route("/add_income", methods=["GET", "POST"])
 def add_income():
@@ -231,6 +297,8 @@ def add_income():
 
     return render_template("add_income.html")
 
+
+# ---------------- MANAGE BUDGET ----------------
 
 @app.route("/manage_budget", methods=["GET", "POST"])
 def manage_budget():
@@ -293,6 +361,8 @@ def manage_budget():
     )
 
 
+# ---------------- EXPENSE CHART ----------------
+
 @app.route("/expense_chart")
 def expense_chart():
     if "user_id" not in session:
@@ -326,6 +396,8 @@ def expense_chart():
 
     return render_template("expense_chart.html")
 
+
+# ---------------- MONTHLY REPORT ----------------
 
 @app.route("/monthly_report")
 def monthly_report():
@@ -367,6 +439,8 @@ def monthly_report():
         category_data=category_data
     )
 
+
+# ---------------- EDIT TRANSACTION ----------------
 
 @app.route("/edit_transaction/<int:transaction_id>",
            methods=["GET", "POST"])
@@ -422,6 +496,8 @@ def edit_transaction(transaction_id):
     )
 
 
+# ---------------- DELETE TRANSACTION ----------------
+
 @app.route("/delete_transaction/<int:transaction_id>",
            methods=["POST"])
 def delete_transaction(transaction_id):
@@ -443,6 +519,8 @@ def delete_transaction(transaction_id):
 
     return redirect(url_for("view_expenses"))
 
+
+# ---------------- LOGOUT ----------------
 
 @app.route("/logout")
 def logout():
