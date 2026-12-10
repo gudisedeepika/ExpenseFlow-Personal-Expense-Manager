@@ -1,5 +1,7 @@
 venv/
 __pycache__/
 *.pyc
-expenses.db
+*.db
+*.db.db
 .env
+static/expense_chart.png
