@@ -1,10 +1,26 @@
+import os
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, session
 from database import create_tables, get_db_connection
 from werkzeug.security import generate_password_hash, check_password_hash
 import matplotlib.pyplot as plt
 
+load_dotenv()
+
 app = Flask(__name__)
-app.secret_key = "expense_manager_dev_key"
+
+# Secure Flask secret key from .env
+app.secret_key = os.getenv("SECRET_KEY")
+
+if not app.secret_key:
+    raise ValueError("SECRET_KEY is missing from .env file")
+
+# Secure session settings
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.getenv("FLASK_ENV") == "production"
+)
 
 # Create database tables
 create_tables()
@@ -27,7 +43,8 @@ def register():
 
         try:
             conn.execute(
-                "INSERT INTO users (username, email, password) VALUES (%s, %s, %s)",
+                """INSERT INTO users (username, email, password)
+                VALUES (%s, %s, %s)""",
                 (username, email, hashed_password)
             )
             conn.commit()
@@ -51,12 +68,13 @@ def login():
 
         conn = get_db_connection()
 
-        user = conn.execute(
-            "SELECT * FROM users WHERE email = %s",
-            (email,)
-        ).fetchone()
-
-        conn.close()
+        try:
+            user = conn.execute(
+                "SELECT * FROM users WHERE email = %s",
+                (email,)
+            ).fetchone()
+        finally:
+            conn.close()
 
         if user and check_password_hash(user["password"], password):
             session["user_id"] = user["id"]
@@ -75,25 +93,27 @@ def dashboard():
 
     conn = get_db_connection()
 
-    total_income = conn.execute(
-        """SELECT SUM(amount) AS total
-        FROM transactions
-        WHERE user_id = %s
-        AND transaction_type = 'Income'""",
-        (session["user_id"],)
-    ).fetchone()["total"] or 0
+    try:
+        total_income = conn.execute(
+            """SELECT SUM(amount) AS total
+            FROM transactions
+            WHERE user_id = %s
+            AND transaction_type = 'Income'""",
+            (session["user_id"],)
+        ).fetchone()["total"] or 0
 
-    total_expenses = conn.execute(
-        """SELECT SUM(amount) AS total
-        FROM transactions
-        WHERE user_id = %s
-        AND transaction_type = 'Expense'""",
-        (session["user_id"],)
-    ).fetchone()["total"] or 0
+        total_expenses = conn.execute(
+            """SELECT SUM(amount) AS total
+            FROM transactions
+            WHERE user_id = %s
+            AND transaction_type = 'Expense'""",
+            (session["user_id"],)
+        ).fetchone()["total"] or 0
 
-    balance = total_income - total_expenses
+        balance = total_income - total_expenses
 
-    conn.close()
+    finally:
+        conn.close()
 
     return render_template(
         "dashboard.html",
@@ -120,7 +140,8 @@ def add_expense():
         try:
             conn.execute(
                 """INSERT INTO transactions
-                (user_id, amount, category, transaction_type, description, date)
+                (user_id, amount, category, transaction_type,
+                 description, date)
                 VALUES (%s, %s, %s, %s, %s, %s)""",
                 (
                     session["user_id"],
@@ -131,7 +152,6 @@ def add_expense():
                     date
                 )
             )
-
             conn.commit()
 
         finally:
@@ -155,14 +175,15 @@ def view_expenses():
 
     conn = get_db_connection()
 
-    expenses = conn.execute(
-        """SELECT * FROM transactions
-        WHERE user_id = %s
-        ORDER BY date DESC""",
-        (session["user_id"],)
-    ).fetchall()
-
-    conn.close()
+    try:
+        expenses = conn.execute(
+            """SELECT * FROM transactions
+            WHERE user_id = %s
+            ORDER BY date DESC""",
+            (session["user_id"],)
+        ).fetchall()
+    finally:
+        conn.close()
 
     return render_template("view_expenses.html", expenses=expenses)
 
@@ -183,7 +204,8 @@ def add_income():
         try:
             conn.execute(
                 """INSERT INTO transactions
-                (user_id, amount, category, transaction_type, description, date)
+                (user_id, amount, category, transaction_type,
+                 description, date)
                 VALUES (%s, %s, %s, %s, %s, %s)""",
                 (
                     session["user_id"],
@@ -194,7 +216,6 @@ def add_income():
                     date
                 )
             )
-
             conn.commit()
 
         finally:
@@ -257,7 +278,9 @@ def manage_budget():
         remaining_budget = 0
 
         if budget:
-            remaining_budget = budget["monthly_limit"] - monthly_expenses
+            remaining_budget = (
+                budget["monthly_limit"] - monthly_expenses
+            )
 
     finally:
         conn.close()
@@ -277,16 +300,17 @@ def expense_chart():
 
     conn = get_db_connection()
 
-    expenses = conn.execute(
-        """SELECT category, SUM(amount) AS total
-        FROM transactions
-        WHERE user_id = %s
-        AND transaction_type = 'Expense'
-        GROUP BY category""",
-        (session["user_id"],)
-    ).fetchall()
-
-    conn.close()
+    try:
+        expenses = conn.execute(
+            """SELECT category, SUM(amount) AS total
+            FROM transactions
+            WHERE user_id = %s
+            AND transaction_type = 'Expense'
+            GROUP BY category""",
+            (session["user_id"],)
+        ).fetchall()
+    finally:
+        conn.close()
 
     if not expenses:
         return "No expenses available to display."
@@ -297,7 +321,6 @@ def expense_chart():
     plt.figure(figsize=(7, 7))
     plt.pie(amounts, labels=categories, autopct="%1.1f%%")
     plt.title("Expense Analysis by Category")
-
     plt.savefig("static/expense_chart.png")
     plt.close()
 
@@ -311,30 +334,32 @@ def monthly_report():
 
     conn = get_db_connection()
 
-    monthly_data = conn.execute(
-        """SELECT TO_CHAR(date::DATE, 'YYYY-MM') AS month,
-        SUM(amount) AS total
-        FROM transactions
-        WHERE user_id = %s
-        AND transaction_type = 'Expense'
-        GROUP BY TO_CHAR(date::DATE, 'YYYY-MM')
-        ORDER BY month DESC""",
-        (session["user_id"],)
-    ).fetchall()
+    try:
+        monthly_data = conn.execute(
+            """SELECT TO_CHAR(date::DATE, 'YYYY-MM') AS month,
+            SUM(amount) AS total
+            FROM transactions
+            WHERE user_id = %s
+            AND transaction_type = 'Expense'
+            GROUP BY TO_CHAR(date::DATE, 'YYYY-MM')
+            ORDER BY month DESC""",
+            (session["user_id"],)
+        ).fetchall()
 
-    category_data = conn.execute(
-        """SELECT TO_CHAR(date::DATE, 'YYYY-MM') AS month,
-        category,
-        SUM(amount) AS total
-        FROM transactions
-        WHERE user_id = %s
-        AND transaction_type = 'Expense'
-        GROUP BY TO_CHAR(date::DATE, 'YYYY-MM'), category
-        ORDER BY month DESC""",
-        (session["user_id"],)
-    ).fetchall()
+        category_data = conn.execute(
+            """SELECT TO_CHAR(date::DATE, 'YYYY-MM') AS month,
+            category,
+            SUM(amount) AS total
+            FROM transactions
+            WHERE user_id = %s
+            AND transaction_type = 'Expense'
+            GROUP BY TO_CHAR(date::DATE, 'YYYY-MM'), category
+            ORDER BY month DESC""",
+            (session["user_id"],)
+        ).fetchall()
 
-    conn.close()
+    finally:
+        conn.close()
 
     return render_template(
         "monthly_report.html",
@@ -343,7 +368,8 @@ def monthly_report():
     )
 
 
-@app.route("/edit_transaction/<int:transaction_id>", methods=["GET", "POST"])
+@app.route("/edit_transaction/<int:transaction_id>",
+           methods=["GET", "POST"])
 def edit_transaction(transaction_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
@@ -381,7 +407,6 @@ def edit_transaction(transaction_id):
                     session["user_id"]
                 )
             )
-
             conn.commit()
 
         finally:
@@ -397,7 +422,8 @@ def edit_transaction(transaction_id):
     )
 
 
-@app.route("/delete_transaction/<int:transaction_id>", methods=["POST"])
+@app.route("/delete_transaction/<int:transaction_id>",
+           methods=["POST"])
 def delete_transaction(transaction_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
@@ -410,7 +436,6 @@ def delete_transaction(transaction_id):
             WHERE id = %s AND user_id = %s""",
             (transaction_id, session["user_id"])
         )
-
         conn.commit()
 
     finally:
@@ -426,4 +451,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
